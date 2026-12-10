@@ -48,7 +48,7 @@ export const SCRIPT_SCHEDULES: ScriptScheduleConfig[] = [
   {
     id: 'longterm',
     name: '長期累犯與全球黑名單引擎',
-    version: 'v1.0.2',
+    version: 'v1.0.4',
     cronExpression: '8 */3 * * *',
     runsPerDay: 8,
     intervalMinutes: 180,
@@ -72,7 +72,7 @@ export const FEEDS_MANIFEST: FeedDefinition[] = [
     categoryLabel: '🔴 外部威脅 IP 封鎖清單',
     kind: 'ip',
     generator: 'longterm',
-    generatorLabel: 'ncloud_longterm_block_v1_0.py (v1.0.2)',
+    generatorLabel: 'ncloud_longterm_block_v1_0.py (v1.0.4)',
     cadenceMinutes: 180,
     cadenceLabel: '每 3 小時 (8 */3)',
     description: '自動化長期黑名單 IP（過去 10 天跨 ≥3 個日曆日重複出現 OR 列名於 AbuseIPDB Blacklist，含 30 天 TTL 自動退場）',
