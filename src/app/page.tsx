@@ -96,6 +96,12 @@ export default function ThreatDefenseDashboardPage() {
   const [activeArchNode, setActiveArchNode] = useState<string>('script_topn');
   const [showTechDeepDive, setShowTechDeepDive] = useState<boolean>(false);
 
+  // Progressive Disclosure UI states (v2.6.0: keep L1 clean, fold detailed text into L2)
+  const [showNoticeDetail, setShowNoticeDetail] = useState<boolean>(false);
+  const [showSystemIntro, setShowSystemIntro] = useState<boolean>(false);
+  const [showPipelineDetails, setShowPipelineDetails] = useState<boolean>(false);
+  const [expandedPillar, setExpandedPillar] = useState<string | null>(null);
+
   // Refs to prevent redundant fetch loops and memoize IP lookup results in session
   const encryptedPayloadRef = useRef<EncryptedVaultPayload | null>(null);
   const hasInitializedRef = useRef<boolean>(false);
@@ -302,19 +308,32 @@ export default function ThreatDefenseDashboardPage() {
 
   return (
     <div className="min-h-screen pb-16">
-      {/* Top Technical Notice Strip */}
+      {/* Top Technical Notice Strip (v2.6.0 Compact L1 + Expandable L2) */}
       <aside className="bg-slate-900/90 border-b border-slate-800 px-4 py-2 text-xs text-slate-300">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-amber-400 font-bold">🛡️ 系統統計聲明：</span>
-            <span>
-              <strong>本頁呈現「防護清單規模（Feed Inventory Size）」，而非「防火牆實際攔截封包次數（Traffic Hits）」。</strong>
-              全量統計快照與 IP 查詢均經伺服器端 <code>AES-256-GCM</code> 加密傳輸，且嚴格排除任何敏感組織識別與內網資產明細。
+        <div className="max-w-7xl mx-auto space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-amber-400 font-bold">🛡️ 統計口徑：</span>
+              <span>
+                呈現 <strong>防護清單規模</strong>（非攔截次數）｜<code>AES-256-GCM</code> 密文保護
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowNoticeDetail((v) => !v)}
+                className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-[11px] cursor-pointer"
+              >
+                {showNoticeDetail ? '收合聲明 ▴' : '詳細聲明 ▾'}
+              </button>
+            </div>
+            <span className="font-mono text-sky-400">
+              Automated Threat Feeds &amp; Defense System v2.6.0
             </span>
           </div>
-          <span className="font-mono text-sky-400">
-            Automated Threat Feeds &amp; Defense System v2.5.0
-          </span>
+          {showNoticeDetail && (
+            <div className="pt-1.5 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+              本頁呈現「防護清單規模（Feed Inventory Size）」，而非「防火牆實際攔截封包次數（Traffic Hits）」。全量統計快照與 IP 查詢均經伺服器端 <code>AES-256-GCM</code> 加密傳輸，且嚴格排除任何敏感組織識別與內網資產明細。
+            </div>
+          )}
         </div>
       </aside>
 
@@ -339,15 +358,30 @@ export default function ThreatDefenseDashboardPage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold">
                 <span>🛡️ 資安威脅情資與自動化封鎖清單監控平台</span>
                 <span>•</span>
-                <span>EDL Threat Feeds 動態發布系統 (v2.5.0)</span>
+                <span>EDL Threat Feeds (v2.6.0)</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-sky-400 bg-clip-text text-transparent">
                 資安防護清單與威脅情資自動化更新系統
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400">
-                架構模式：<code>雙儲存庫職責分離（開發原始碼庫 ↔ EDL 情資發布庫）</code> ｜ 執行機制：
-                <strong className="text-slate-200">Crontab 錯峰排程 (Asia/Taipei) + 狀態與配額紀錄完整寫入 + Git 自動推送</strong>
-              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+                <span className="px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 font-mono">
+                  雙儲存庫分離 ↔ EDL 發布庫
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSystemIntro((v) => !v)}
+                  className="px-2.5 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold cursor-pointer transition-all"
+                >
+                  {showSystemIntro ? '📘 收合系統簡介 ▴' : '📘 展開系統簡介與運作機制 ▾'}
+                </button>
+                <button
+                  type="button"
+                  onClick={scrollToMethodology}
+                  className="text-slate-400 hover:text-sky-300 hover:underline cursor-pointer"
+                >
+                  📖 指標公式說明 →
+                </button>
+              </div>
             </div>
 
             {/* Meta Status Pills */}
@@ -417,62 +451,55 @@ export default function ThreatDefenseDashboardPage() {
             </div>
           </div>
 
-          {/* System Introduction Callout (Directly aligned with Fortigate/README.md) */}
-          <div className="mt-5 p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-xs sm:text-sm leading-relaxed text-slate-300">
-            <div className="font-bold text-white mb-1 flex flex-wrap items-center justify-between gap-2">
-              <span>📘 系統簡介與運作機制（System Overview）</span>
-              <div className="flex items-center gap-3">
+          {/* System Introduction Callout (v2.6.0 Collapsible L2 Drawer) */}
+          {showSystemIntro && (
+            <div className="mt-4 p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-xs sm:text-sm leading-relaxed text-slate-300">
+              <div className="font-bold text-white mb-1 flex flex-wrap items-center justify-between gap-2">
+                <span>📘 系統簡介與運作機制（System Overview）</span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('ip_lookup')}
-                  className="text-xs text-emerald-400 hover:underline font-semibold"
+                  className="text-xs text-emerald-400 hover:underline font-semibold cursor-pointer"
                 >
                   🔍 進入 IP 封鎖狀態查詢器 →
                 </button>
-                <button
-                  type="button"
-                  onClick={scrollToMethodology}
-                  className="text-xs text-sky-400 hover:underline font-normal"
-                >
-                  📖 檢視指標計算公式與資料來源說明 →
-                </button>
               </div>
+              <p>
+                本系統透過部署於自動化排程主機上的 Python 腳本（獨立託管於
+                <strong className="text-sky-300">「開發原始碼庫」</strong>），定期經由{' '}
+                <strong className="text-white">Crontab 錯峰排程</strong> 執行，自動分析
+                <strong className="text-sky-300">「郵件系統封鎖統計」、「CERT 外部聯防情資」、「骨幹流量 Top-N 異常行為」與「跨日重複犯案 ∪ AbuseIPDB ∪ CINS Army ∪ Spamhaus DROP」</strong>，產出並 Git Push 同步至
+                <strong className="text-emerald-300">「EDL 實體情資發布庫」</strong>，專責提供邊界防火牆{' '}
+                <strong>External Dynamic List (EDL / Threat Feeds)</strong> 讀取套用封鎖規則。
+                {isUnlocked && snapshot ? (
+                  <>
+                    {' '}截至最新同步時間（<code>{snapshot.headTimeDisplay}</code>），全庫共維運{' '}
+                    <strong className="text-emerald-300">{snapshot.totalFeedsCount} 份清單</strong>，其中剔除重複後唯一外部封鎖 IPv4 達{' '}
+                    <strong className="text-emerald-300">
+                      {snapshot.uniqueExternalBlockIPv4.toLocaleString()} 筆
+                    </strong>
+                    （含自動化長期黑名單{' '}
+                    <strong className="text-sky-300">
+                      {snapshot.capacity.longTermCount.toLocaleString()} 筆
+                    </strong>
+                    ），受保護白名單與內部微隔離控管項目共{' '}
+                    <strong className="text-amber-300">
+                      {snapshot.protectedAndInternalEntries.toLocaleString()} 筆
+                    </strong>
+                    ，累計留存{' '}
+                    <strong className="text-white">
+                      {snapshot.totalCommitsCount.toLocaleString()} 次
+                    </strong>{' '}
+                    Git 版本異動紀錄。
+                  </>
+                ) : (
+                  <span className="text-amber-300 font-semibold ml-1">
+                    （請先解鎖安全金庫以檢視即時統計數據與使用 IP 查詢功能）
+                  </span>
+                )}
+              </p>
             </div>
-            <p>
-              本系統透過部署於自動化排程主機上的 Python 腳本（獨立託管於
-              <strong className="text-sky-300">「開發原始碼庫」</strong>），定期經由{' '}
-              <strong className="text-white">Crontab 錯峰排程</strong> 執行，自動分析
-              <strong className="text-sky-300">「郵件系統封鎖統計」、「CERT 外部聯防情資」、「骨幹流量 Top-N 異常行為」與「跨日重複犯案 ∪ AbuseIPDB 全球高信賴黑名單」</strong>，產出並 Git Push 同步至
-              <strong className="text-emerald-300">「EDL 實體情資發布庫」</strong>，專責提供邊界防火牆{' '}
-              <strong>External Dynamic List (EDL / Threat Feeds)</strong> 讀取套用封鎖規則，並彙整所有 IP 封鎖清單、FQDN 網域封鎖清單、內部設備存取控制清單與 DNS 封鎖警告訊息頁面。
-              {isUnlocked && snapshot ? (
-                <>
-                  {' '}截至最新同步時間（<code>{snapshot.headTimeDisplay}</code>），全庫共維運{' '}
-                  <strong className="text-emerald-300">{snapshot.totalFeedsCount} 份清單</strong>，其中剔除重複後唯一外部封鎖 IPv4 達{' '}
-                  <strong className="text-emerald-300">
-                    {snapshot.uniqueExternalBlockIPv4.toLocaleString()} 筆
-                  </strong>
-                  （含自動化長期黑名單{' '}
-                  <strong className="text-sky-300">
-                    {snapshot.capacity.longTermCount.toLocaleString()} 筆
-                  </strong>
-                  ），受保護白名單與內部微隔離控管項目共{' '}
-                  <strong className="text-amber-300">
-                    {snapshot.protectedAndInternalEntries.toLocaleString()} 筆
-                  </strong>
-                  ，累計留存{' '}
-                  <strong className="text-white">
-                    {snapshot.totalCommitsCount.toLocaleString()} 次
-                  </strong>{' '}
-                  Git 版本異動紀錄。
-                </>
-              ) : (
-                <span className="text-amber-300 font-semibold ml-1">
-                  （請先解鎖安全金庫以檢視即時統計數據與使用 IP 查詢功能）
-                </span>
-              )}
-            </p>
-          </div>
+          )}
 
           {/* 5 Top-Level Governance KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-5">
@@ -598,9 +625,6 @@ export default function ThreatDefenseDashboardPage() {
             <div className="inline-flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
                 🧭 功能選項切換區
-              </span>
-              <span className="text-xs font-bold text-slate-700">
-                點擊下方淺色選項卡切換檢視模組或執行全庫清單 (`*.txt`) 封鎖/白名單查詢：
               </span>
             </div>
             <span className="text-[11px] font-mono font-semibold text-slate-600">
@@ -1171,31 +1195,35 @@ export default function ThreatDefenseDashboardPage() {
         {/* ==================== TAB 1: ARCHITECTURE, DATA FLOW & PIPELINE HEALTH ==================== */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            {/* Section 1: Pipeline Health */}
+            {/* Section 1: Pipeline Health (v2.6.0 Clean L1 + Expandable Schedule Details) */}
             <section className="glass-panel p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+                <div className="flex flex-wrap items-center gap-3">
                   <h2 className="text-lg font-bold text-white">
-                    🚦 自動化情資管線健康度與資料時效監控（Pipeline Health &amp; Freshness）
+                    🚦 自動化情資管線健康度（Pipeline Health）
                   </h2>
-                  <p className="text-xs text-slate-400">
-                    即時解析 4 支自動化排程腳本最後一次同步距今時間（長期黑名單腳本若當輪無新增/退場則跳過無意義 Commit，故超過 9 小時才發警示）
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowPipelineDetails((v) => !v)}
+                    className="px-2.5 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-semibold cursor-pointer transition-all"
+                  >
+                    {showPipelineDetails ? '收合排程說明 ▴' : '展開排程與說明 ▾'}
+                  </button>
                 </div>
                 <span className="text-xs font-mono text-slate-400">
-                  快照同步時間：{isUnlocked && snapshot ? snapshot.fetchedAtDisplay : '🔒 解鎖後顯示'}
+                  快照同步：{isUnlocked && snapshot ? snapshot.fetchedAtDisplay : '🔒 解鎖後顯示'}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {(snapshot?.pipelineHealth ?? []).map((h) => (
                   <div key={h.id} className="glass-card p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-sky-300 font-bold">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs text-sky-300 font-bold truncate">
                         {h.name} ({h.version})
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                           h.status === 'healthy'
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                             : h.status === 'warning'
@@ -1204,32 +1232,35 @@ export default function ThreatDefenseDashboardPage() {
                         }`}
                       >
                         {h.status === 'healthy'
-                          ? '🟢 正常運作'
+                          ? '🟢 正常'
                           : h.status === 'warning'
-                          ? '🟡 逾時關注'
+                          ? '🟡 逾時'
                           : '⚪ 待確認'}
                       </span>
                     </div>
                     <div className="text-xs text-slate-300">
-                      最後更新：{' '}
                       <strong className="font-mono text-white">
                         {h.lastCommitDisplay ?? '無近期變更'}
                       </strong>{' '}
                       {h.minutesAgo !== null && (
-                        <span className="text-slate-400">({h.minutesAgo} 分鐘前)</span>
+                        <span className="text-slate-400">({h.minutesAgo} 分前)</span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-400">
-                      排程：<code>{h.cronExpression}</code>（每日 {h.runsPerDay} 次）
-                    </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-slate-800">
-                      {h.note}
-                    </p>
+                    {showPipelineDetails && (
+                      <div className="pt-2 border-t border-slate-800 space-y-1">
+                        <div className="text-[11px] text-slate-400">
+                          排程：<code>{h.cronExpression}</code>（每日 {h.runsPerDay} 次）
+                        </div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">
+                          {h.note}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ))}
                 {!isUnlocked && (
-                  <div className="col-span-4 text-center py-8 text-slate-400 text-sm">
-                    🔒 解鎖安全金庫後即顯示 4 支自動化引擎之即時健康狀態與最後同步時間
+                  <div className="col-span-4 text-center py-6 text-slate-400 text-sm">
+                    🔒 解鎖安全金庫後即顯示 4 支自動化引擎之即時健康狀態
                   </div>
                 )}
               </div>
@@ -1463,10 +1494,7 @@ export default function ThreatDefenseDashboardPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                         <div className="inline-flex items-center gap-2">
                           <span className="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-extrabold tracking-wide shadow-sm">
-                            🏗️ 互動架構節點切換區
-                          </span>
-                          <span className="text-xs font-bold text-slate-700">
-                            將滑鼠移過或點擊下方淺色架構卡片，即可於下方檢視窗動態顯示該模組之技術細節與對應 <code>*.txt</code> 清單：
+                            🏗️ 三層互動架構切換區
                           </span>
                         </div>
                         <span className="text-[11px] font-mono font-bold text-sky-800 bg-white/90 px-2.5 py-0.5 rounded-full border border-sky-300">
@@ -1982,81 +2010,107 @@ export default function ThreatDefenseDashboardPage() {
               })()}
             </section>
 
-            {/* Section 4: Four Pillars Summary */}
-            <section className="glass-panel p-6 space-y-5">
-              <div>
+            {/* Section 4: Four Pillars Summary (v2.6.0 Compact Title + Tags + Click-to-Expand L2) */}
+            <section className="glass-panel p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold text-white">
                   🛡️ 四大情資來源分類統計彙總（Four Defense Pillars）
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  整合國際黑名單、外部 CERT 聯防、內部流量探針與郵件閘道之四層防護規模統計
-                </p>
+                <span className="text-xs text-slate-400">點擊任一卡片展開詳細說明</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="glass-card p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">
-                      🌐 支柱一：國際與外部聯防情資（AbuseIPDB ∪ CERT）
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                      {isUnlocked && snapshot
+                {[
+                  {
+                    id: 'p1',
+                    title: '🌐 支柱一：國際與外部聯防情資',
+                    countText:
+                      isUnlocked && snapshot
                         ? `${snapshot.pillars.externalIntelCount.toLocaleString()} 筆指標`
-                        : '🔒 解鎖後顯示'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    整合國際惡意 IP 資料庫 <strong>AbuseIPDB</strong>、<strong>CERT 外部威脅情資</strong> 與人工維護黑名單，預先阻斷全球活躍殭屍網路與高風險掃描源。
-                  </p>
-                </div>
-
-                <div className="glass-card p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">
-                      ⚡ 支柱二：骨幹流量即時感知（Top-N 6 大威脅 Job）
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                      {isUnlocked && snapshot
+                        : '🔒 解鎖後顯示',
+                    badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+                    tags: ['AbuseIPDB', 'CINS Army', 'Spamhaus DROP', 'CERT'],
+                    detail:
+                      '整合國際惡意 IP 資料庫 AbuseIPDB、CINS Army、Spamhaus DROP、CERT 外部威脅情資與人工維護黑名單，預先阻斷全球活躍殭屍網路與高風險掃描源。',
+                  },
+                  {
+                    id: 'p2',
+                    title: '⚡ 支柱二：骨幹流量即時感知',
+                    countText:
+                      isUnlocked && snapshot
                         ? `${snapshot.pillars.campusTrafficCount.toLocaleString()} 筆動態指標`
-                        : '🔒 解鎖後顯示'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    每 10 分鐘自動分析流量分析平台 6 大異常行為：外部未阻斷威脅 (Top-N)、對內 SSH 入侵嘗試、木馬/IRC C2 連線、可疑遠端憑證與 DNS PTR 異常；10 天內跨 3 日重複出現者自動晉升至 30 天長期黑名單。
-                  </p>
-                </div>
-
-                <div className="glass-card p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">
-                      📧 支柱三：郵件系統與惡意 FQDN 網域封鎖
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                      {isUnlocked && snapshot
+                        : '🔒 解鎖後顯示',
+                    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                    tags: ['Top-N', 'SSH 入侵', 'Trojan/IRC', '異常憑證'],
+                    detail:
+                      '每 10 分鐘自動分析流量分析平台 6 大異常行為：外部未阻斷威脅 (Top-N)、對內 SSH 入侵嘗試、木馬/IRC C2 連線、可疑遠端憑證與 DNS PTR 異常；10 天內跨 3 日重複出現者自動晉升至 30 天長期黑名單。',
+                  },
+                  {
+                    id: 'p3',
+                    title: '📧 支柱三：郵件系統與惡意網域封鎖',
+                    countText:
+                      isUnlocked && snapshot
                         ? `${snapshot.pillars.emailAndFqdnCount.toLocaleString()} 筆網段/網域`
-                        : '🔒 解鎖後顯示'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    每 10 分鐘萃取郵件系統封鎖 IP/CIDR 網段集合，並維護主要 DNS FQDN 封鎖清單（含萬用字元 <code>*.domain</code> 格式與掃描器 PTR 紀錄）及 DNS 阻斷警告頁面。
-                  </p>
-                </div>
-
-                <div className="glass-card p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm text-white">
-                      🔒 支柱四：內部設備控管與白名單防誤封治理
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                      {isUnlocked && snapshot
+                        : '🔒 解鎖後顯示',
+                    badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                    tags: ['郵件 CIDR', 'DNS FQDN', '*.domain', '警告頁'],
+                    detail:
+                      '每 10 分鐘萃取郵件系統封鎖 IP/CIDR 網段集合，並維護主要 DNS FQDN 封鎖清單（含萬用字元 *.domain 格式與掃描器 PTR 紀錄）及 DNS 阻斷警告頁面。',
+                  },
+                  {
+                    id: 'p4',
+                    title: '🔒 支柱四：內部設備控管與白名單治理',
+                    countText:
+                      isUnlocked && snapshot
                         ? `${snapshot.pillars.microSegAndAllowCount.toLocaleString()} 筆控管/保護項目`
-                        : '🔒 解鎖後顯示'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    實施內部 IoT 設備、網路設備、伺服器群對外連線控管與違規 MAC 封鎖；同時透過 <code>ncloud_allowlist.txt</code> 與 <code>longterm_exclude.txt</code> 確保重要外部與內部服務不被誤封。
-                  </p>
-                </div>
+                        : '🔒 解鎖後顯示',
+                    badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+                    tags: ['IoT 控管', '網通微隔離', '白名單豁免', '零誤封'],
+                    detail:
+                      '實施內部 IoT 設備、網路設備、伺服器群對外連線控管與違規 MAC 封鎖；同時透過 ncloud_allowlist.txt 與 longterm_exclude.txt 確保重要外部與內部服務不被誤封。',
+                  },
+                ].map((pillar) => {
+                  const isOpen = expandedPillar === pillar.id;
+                  return (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      onClick={() => setExpandedPillar(isOpen ? null : pillar.id)}
+                      className="glass-card p-4 text-left space-y-2.5 cursor-pointer hover:border-sky-400/50 transition-all"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sm text-white">
+                          {pillar.title}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${pillar.badgeClass}`}
+                        >
+                          {pillar.countText}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          {pillar.tags.map((t) => (
+                            <span
+                              key={t}
+                              className="px-2 py-0.5 rounded bg-slate-800/90 text-[11px] font-mono text-slate-300"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                        <span className="text-[11px] text-sky-400 font-semibold">
+                          {isOpen ? '收合 ▴' : '說明 ▾'}
+                        </span>
+                      </div>
+                      {isOpen && (
+                        <p className="text-xs text-slate-300 leading-relaxed pt-2 border-t border-slate-800">
+                          {pillar.detail}
+                        </p>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </section>
           </div>
