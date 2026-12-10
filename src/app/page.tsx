@@ -487,12 +487,14 @@ export default function ThreatDefenseDashboardPage() {
               );
             })()}
 
-            {/* KPI 4: Zero Internal Leak + Daily Runs */}
+            {/* KPI 4: Allowlist & Protected Assets + Daily Runs */}
             <div className="glass-card p-4 flex items-center justify-between gap-3 border-l-4 border-l-emerald-400">
               <div>
-                <div className="text-[11px] font-bold text-slate-400">內網防誤封驗證</div>
+                <div className="text-[11px] font-bold text-slate-400">白名單與保護資產</div>
                 <div className="text-2xl font-extrabold font-mono text-emerald-400 mt-1">
-                  {isUnlocked && snapshot ? `${snapshot.internalMisblockCount} 漏網` : '—'}
+                  {isUnlocked && snapshot
+                    ? `${snapshot.protectedAndInternalEntries.toLocaleString()} 筆`
+                    : '—'}
                 </div>
                 <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
                   {isUnlocked && snapshot
