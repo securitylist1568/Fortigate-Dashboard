@@ -1091,6 +1091,153 @@ export default function ThreatDefenseDashboardPage() {
                   ))}
             </section>
 
+            {/* Section 4: Visual Donut Chart + Bar Chart for 4 Defense Pillars (v3.0.0) */}
+            <section className="glass-panel p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-extrabold text-white">
+                  🍩 四大情資來源視覺占比（點擊條目看 L2 說明）
+                </h2>
+              </div>
+
+              {(() => {
+                const items = [
+                  {
+                    id: 'p1',
+                    label: '🌐 國際與外部聯防',
+                    val: isUnlocked && snapshot ? snapshot.pillars.externalIntelCount : 1,
+                    color: '#38bdf8',
+                    tags: ['AbuseIPDB', 'CINS Army', 'Spamhaus DROP', 'CERT'],
+                    detail:
+                      '整合 AbuseIPDB、CINS Army、Spamhaus DROP、CERT 外部威脅情資與人工黑名單，預先阻斷全球活躍殭屍網路。',
+                  },
+                  {
+                    id: 'p2',
+                    label: '⚡ 骨幹流量即時感知',
+                    val: isUnlocked && snapshot ? snapshot.pillars.campusTrafficCount : 1,
+                    color: '#10b981',
+                    tags: ['Top-N', 'SSH 入侵', 'Trojan/IRC', '異常憑證'],
+                    detail:
+                      '每 10 分鐘自動分析流量平台 6 大異常行為，10 天內跨 3 日重複出現者自動晉升至 30 天長期黑名單。',
+                  },
+                  {
+                    id: 'p3',
+                    label: '📧 郵件與惡意網域',
+                    val: isUnlocked && snapshot ? snapshot.pillars.emailAndFqdnCount : 1,
+                    color: '#f59e0b',
+                    tags: ['郵件 CIDR', 'DNS FQDN', '*.domain'],
+                    detail:
+                      '每 10 分鐘萃取郵件系統封鎖 CIDR 網段，並維護主要 DNS FQDN 封鎖清單與阻斷警告頁面。',
+                  },
+                  {
+                    id: 'p4',
+                    label: '🔒 內網微隔離與白名單',
+                    val: isUnlocked && snapshot ? snapshot.pillars.microSegAndAllowCount : 1,
+                    color: '#a855f7',
+                    tags: ['IoT 控管', '白名單豁免', '零誤封'],
+                    detail:
+                      '實施內部 IoT、網通設備與伺服器群微隔離；同時透過 ncloud_allowlist.txt 確保重要服務不被誤封。',
+                  },
+                ];
+                const total = Math.max(1, items.reduce((s, x) => s + x.val, 0));
+                const r = 52;
+                const circ = 2 * Math.PI * r;
+                let acc = 0;
+
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
+                    {/* Left: SVG Donut Chart */}
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="relative w-40 h-40">
+                        <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
+                          {items.map((it) => {
+                            const frac = it.val / total;
+                            const dash = frac * circ;
+                            const gap = circ - dash;
+                            const dashOffset = -acc * circ;
+                            acc += frac;
+                            return (
+                              <circle
+                                key={it.id}
+                                cx="70"
+                                cy="70"
+                                r={r}
+                                fill="none"
+                                stroke={it.color}
+                                strokeWidth="18"
+                                strokeDasharray={`${dash} ${gap}`}
+                                strokeDashoffset={dashOffset}
+                                className="cursor-pointer transition-opacity hover:opacity-80"
+                                onClick={() =>
+                                  setExpandedPillar(expandedPillar === it.id ? null : it.id)
+                                }
+                              />
+                            );
+                          })}
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                          <span className="text-[10px] text-slate-400">總指標數</span>
+                          <span className="text-base font-extrabold font-mono text-white">
+                            {isUnlocked && snapshot ? total.toLocaleString() : '🔒'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Horizontal Bar Chart + Click L2 Detail */}
+                    <div className="md:col-span-2 space-y-2.5">
+                      {items.map((it) => {
+                        const pct = ((it.val / total) * 100).toFixed(1);
+                        const isOpen = expandedPillar === it.id;
+                        return (
+                          <button
+                            key={it.id}
+                            type="button"
+                            onClick={() => setExpandedPillar(isOpen ? null : it.id)}
+                            className="w-full text-left glass-card p-3 space-y-1.5 cursor-pointer hover:border-sky-400/50 transition-all"
+                          >
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold text-white">{it.label}</span>
+                              <span className="font-mono font-bold text-slate-200">
+                                {isUnlocked && snapshot
+                                  ? `${it.val.toLocaleString()} (${pct}%)`
+                                  : '🔒'}
+                              </span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full transition-all"
+                                style={{
+                                  width: `${Math.max(2, Number(pct))}%`,
+                                  backgroundColor: it.color,
+                                }}
+                              />
+                            </div>
+                            {isOpen && (
+                              <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                                <div className="flex flex-wrap gap-1.5">
+                                  {it.tags.map((t) => (
+                                    <span
+                                      key={t}
+                                      className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-sky-300"
+                                    >
+                                      {t}
+                                    </span>
+                                  ))}
+                                </div>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                  {it.detail}
+                                </p>
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </section>
+
             {/* Section 2: Clean Visual System Architecture & Interactive CrossOver Inspector (v2.3.8) */}
             <section className="glass-panel p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1829,153 +1976,6 @@ export default function ThreatDefenseDashboardPage() {
                           </div>
                         </div>
                       )}
-                    </div>
-                  </div>
-                );
-              })()}
-            </section>
-
-            {/* Section 4: Visual Donut Chart + Bar Chart for 4 Defense Pillars (v3.0.0) */}
-            <section className="glass-panel p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-extrabold text-white">
-                  🍩 四大情資來源視覺占比（點擊條目看 L2 說明）
-                </h2>
-              </div>
-
-              {(() => {
-                const items = [
-                  {
-                    id: 'p1',
-                    label: '🌐 國際與外部聯防',
-                    val: isUnlocked && snapshot ? snapshot.pillars.externalIntelCount : 1,
-                    color: '#38bdf8',
-                    tags: ['AbuseIPDB', 'CINS Army', 'Spamhaus DROP', 'CERT'],
-                    detail:
-                      '整合 AbuseIPDB、CINS Army、Spamhaus DROP、CERT 外部威脅情資與人工黑名單，預先阻斷全球活躍殭屍網路。',
-                  },
-                  {
-                    id: 'p2',
-                    label: '⚡ 骨幹流量即時感知',
-                    val: isUnlocked && snapshot ? snapshot.pillars.campusTrafficCount : 1,
-                    color: '#10b981',
-                    tags: ['Top-N', 'SSH 入侵', 'Trojan/IRC', '異常憑證'],
-                    detail:
-                      '每 10 分鐘自動分析流量平台 6 大異常行為，10 天內跨 3 日重複出現者自動晉升至 30 天長期黑名單。',
-                  },
-                  {
-                    id: 'p3',
-                    label: '📧 郵件與惡意網域',
-                    val: isUnlocked && snapshot ? snapshot.pillars.emailAndFqdnCount : 1,
-                    color: '#f59e0b',
-                    tags: ['郵件 CIDR', 'DNS FQDN', '*.domain'],
-                    detail:
-                      '每 10 分鐘萃取郵件系統封鎖 CIDR 網段，並維護主要 DNS FQDN 封鎖清單與阻斷警告頁面。',
-                  },
-                  {
-                    id: 'p4',
-                    label: '🔒 內網微隔離與白名單',
-                    val: isUnlocked && snapshot ? snapshot.pillars.microSegAndAllowCount : 1,
-                    color: '#a855f7',
-                    tags: ['IoT 控管', '白名單豁免', '零誤封'],
-                    detail:
-                      '實施內部 IoT、網通設備與伺服器群微隔離；同時透過 ncloud_allowlist.txt 確保重要服務不被誤封。',
-                  },
-                ];
-                const total = Math.max(1, items.reduce((s, x) => s + x.val, 0));
-                const r = 52;
-                const circ = 2 * Math.PI * r;
-                let acc = 0;
-
-                return (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
-                    {/* Left: SVG Donut Chart */}
-                    <div className="flex flex-col items-center justify-center">
-                      <div className="relative w-40 h-40">
-                        <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
-                          {items.map((it) => {
-                            const frac = it.val / total;
-                            const dash = frac * circ;
-                            const gap = circ - dash;
-                            const dashOffset = -acc * circ;
-                            acc += frac;
-                            return (
-                              <circle
-                                key={it.id}
-                                cx="70"
-                                cy="70"
-                                r={r}
-                                fill="none"
-                                stroke={it.color}
-                                strokeWidth="18"
-                                strokeDasharray={`${dash} ${gap}`}
-                                strokeDashoffset={dashOffset}
-                                className="cursor-pointer transition-opacity hover:opacity-80"
-                                onClick={() =>
-                                  setExpandedPillar(expandedPillar === it.id ? null : it.id)
-                                }
-                              />
-                            );
-                          })}
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                          <span className="text-[10px] text-slate-400">總指標數</span>
-                          <span className="text-base font-extrabold font-mono text-white">
-                            {isUnlocked && snapshot ? total.toLocaleString() : '🔒'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right: Horizontal Bar Chart + Click L2 Detail */}
-                    <div className="md:col-span-2 space-y-2.5">
-                      {items.map((it) => {
-                        const pct = ((it.val / total) * 100).toFixed(1);
-                        const isOpen = expandedPillar === it.id;
-                        return (
-                          <button
-                            key={it.id}
-                            type="button"
-                            onClick={() => setExpandedPillar(isOpen ? null : it.id)}
-                            className="w-full text-left glass-card p-3 space-y-1.5 cursor-pointer hover:border-sky-400/50 transition-all"
-                          >
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-white">{it.label}</span>
-                              <span className="font-mono font-bold text-slate-200">
-                                {isUnlocked && snapshot
-                                  ? `${it.val.toLocaleString()} (${pct}%)`
-                                  : '🔒'}
-                              </span>
-                            </div>
-                            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                              <div
-                                className="h-full rounded-full transition-all"
-                                style={{
-                                  width: `${Math.max(2, Number(pct))}%`,
-                                  backgroundColor: it.color,
-                                }}
-                              />
-                            </div>
-                            {isOpen && (
-                              <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                                <div className="flex flex-wrap gap-1.5">
-                                  {it.tags.map((t) => (
-                                    <span
-                                      key={t}
-                                      className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-sky-300"
-                                    >
-                                      {t}
-                                    </span>
-                                  ))}
-                                </div>
-                                <p className="text-xs text-slate-300 leading-relaxed">
-                                  {it.detail}
-                                </p>
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
                     </div>
                   </div>
                 );
