@@ -417,7 +417,7 @@ export default function ThreatDefenseDashboardPage() {
             {/* KPI 2: LongTerm Auto Blocklist + 24h Delta Pill */}
             <div className="glass-card p-4 flex items-center justify-between gap-3 border-l-4 border-l-indigo-400">
               <div>
-                <div className="text-[11px] font-bold text-slate-400">長期黑名單 (30d TTL)</div>
+                <div className="text-[11px] font-bold text-slate-400">長期黑名單 (21d TTL / 上限 160K)</div>
                 <div className="text-2xl font-extrabold font-mono text-white mt-1">
                   {isUnlocked && snapshot
                     ? snapshot.capacity.longTermCount.toLocaleString()
@@ -1322,12 +1322,12 @@ export default function ThreatDefenseDashboardPage() {
                   },
                   script_longterm: {
                     layer: '第一層：自動化排程主機（Fortigate-Dev）',
-                    badge: 'Python v1.0.4 · 每 3 小時',
+                    badge: 'Python v1.0.5 · 每 3 小時',
                     title: '🛡️ ncloud_longterm_block_v1_0.py',
                     subtitle: 'Top-N 跨日累犯 ∪ AbuseIPDB ∪ CERT ∪ CINS Army ∪ Spamhaus DROP 長期黑名單產生器',
                     scheduleOrRole: 'Crontab: 8 */3 * * *（每 3 小時於 08 分執行，每日 8 次）',
                     summary:
-                      '將「Top-N 5 份來源清單跨 ≥3 日重複 IP」、「AbuseIPDB 100% 信心度黑名單」、「CERT ntech_blocklist.txt」、「CINS Army」與「Spamhaus DROP (CIDR)」五路情資取聯集，全面過濾校內白名單並實施 30 天 TTL 自動退場。',
+                      '將「Top-N 5 份來源清單跨 ≥3 日重複 IP」、「AbuseIPDB 100% 信心度黑名單」、「CERT ntech_blocklist.txt」、「CINS Army」與「Spamhaus DROP (CIDR)」五路情資取聯集，全面過濾校內白名單並實施 21 天 TTL 自動退場與 160,000 筆硬上限保護。',
                     files: ['g-BLACK_IP_AutoLongTerm-v1.txt'],
                     techSpecs: [
                       '狀態先存後推：於 Git 推送前先行安全完整寫入 longterm_state_v1_0.json 與 CSV 統計',
