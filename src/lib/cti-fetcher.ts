@@ -563,7 +563,7 @@ function getRetentionPolicyByFeed(feedIdx: FeedIpIndex): string {
 
   switch (feedIdx.generator) {
     case 'longterm':
-      return '30 天 TTL 自動退場（自 last_seen 起滿 30 天自動移除；若需立即排除請加入 longterm_exclude.txt 或 ncloud_allowlist.txt）';
+      return '21 天 TTL 自動退場 + 160,000 筆硬上限（自 last_seen 起滿 21 天自動移除；若需立即排除請加入 longterm_exclude.txt 或 ncloud_allowlist.txt）';
     case 'topn':
       return '每日 00:00 自動歸零重算 + 每 10 分鐘增量更新（若需永久豁免請加入 ncloud_allowlist.txt）';
     case 'emailsys':
