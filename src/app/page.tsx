@@ -417,7 +417,7 @@ export default function ThreatDefenseDashboardPage() {
             {/* KPI 2: LongTerm Auto Blocklist + 24h Delta Pill */}
             <div className="glass-card p-4 flex items-center justify-between gap-3 border-l-4 border-l-indigo-400">
               <div>
-                <div className="text-[11px] font-bold text-slate-400">長期黑名單 (21d TTL / 上限 160K)</div>
+                <div className="text-[11px] font-bold text-slate-400">長期黑名單 (18d TTL / 上限 160K)</div>
                 <div className="text-2xl font-extrabold font-mono text-white mt-1">
                   {isUnlocked && snapshot
                     ? snapshot.capacity.longTermCount.toLocaleString()
@@ -1117,7 +1117,7 @@ export default function ThreatDefenseDashboardPage() {
                     color: '#10b981',
                     tags: ['Top-N', 'SSH 入侵', 'Trojan/IRC', '異常憑證'],
                     detail:
-                      '每 10 分鐘自動分析流量平台 6 大異常行為，10 天內跨 3 日重複出現者自動晉升至 21 天長期黑名單。',
+                      '每 10 分鐘自動分析流量平台 6 大異常行為，10 天內跨 3 日重複出現者自動晉升至 18 天長期黑名單。',
                   },
                   {
                     id: 'p3',
@@ -1322,12 +1322,12 @@ export default function ThreatDefenseDashboardPage() {
                   },
                   script_longterm: {
                     layer: '第一層：自動化排程主機（Fortigate-Dev）',
-                    badge: 'Python v1.0.5 · 每 3 小時',
+                    badge: 'Python v2.0 · 每 3 小時',
                     title: '🛡️ ncloud_longterm_block_v1_0.py',
                     subtitle: 'Top-N 跨日累犯 ∪ AbuseIPDB ∪ CERT ∪ CINS Army ∪ Spamhaus DROP 長期黑名單產生器',
                     scheduleOrRole: 'Crontab: 8 */3 * * *（每 3 小時於 08 分執行，每日 8 次）',
                     summary:
-                      '將「Top-N 5 份來源清單跨 ≥3 日重複 IP」、「AbuseIPDB 100% 信心度黑名單」、「CERT ntech_blocklist.txt」、「CINS Army」與「Spamhaus DROP (CIDR)」五路情資取聯集，全面過濾校內白名單並實施 21 天 TTL 自動退場與 160,000 筆硬上限保護。',
+                      '將「Top-N 5 份來源清單跨 ≥3 日重複 IP」、「AbuseIPDB 100% 信心度黑名單」、「CERT ntech_blocklist.txt」、「CINS Army」與「Spamhaus DROP (CIDR)」五路情資取聯集，全面過濾校內白名單並實施 18 天 TTL 自動退場與 160,000 筆硬上限保護。',
                     files: ['g-BLACK_IP_AutoLongTerm-v1.txt'],
                     techSpecs: [
                       '狀態先存後推：於 Git 推送前先行安全完整寫入 longterm_state_v1_0.json 與 CSV 統計',
@@ -1342,7 +1342,7 @@ export default function ThreatDefenseDashboardPage() {
                     subtitle: '提供防火牆 External IP Threat Feed 直接讀取阻斷',
                     scheduleOrRole: '自動 Git Push 更新 + 人工重點維護',
                     summary:
-                      '涵蓋 21 天長期黑名單、人工永久黑名單、6 份骨幹流量動態清單、CERT 外部情資與端點惡意程式中繼站種子清單。',
+                      '涵蓋 18 天長期黑名單、人工永久黑名單、6 份骨幹流量動態清單、CERT 外部情資與端點惡意程式中繼站種子清單。',
                     files: [
                       'g-BLACK_IP_AutoLongTerm-v1.txt',
                       'g-BLACK_IP_Manual-v5.txt',
@@ -1509,7 +1509,7 @@ export default function ThreatDefenseDashboardPage() {
                               id: 'script_longterm',
                               icon: '🛡️',
                               name: 'longterm_block_v1_0.py',
-                              meta: '每 3 小時 (21天TTL) · 產出 1 檔',
+                              meta: '每 3 小時 (18天TTL) · 產出 1 檔',
                             },
                           ].map((node) => {
                             const selected = activeArchNode === node.id;
@@ -1843,7 +1843,7 @@ export default function ThreatDefenseDashboardPage() {
                         className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-sky-50 border border-sky-300 text-slate-800 font-extrabold text-xs flex items-center justify-between cursor-pointer shadow-sm transition-all"
                       >
                         <span>
-                          📋 {showTechDeepDive ? '收合' : '展開'}完整底層技術規格表（雙儲存庫對照表、`LongTerm v1.0.5` 環境變數與檔案標頭範例）
+                          📋 {showTechDeepDive ? '收合' : '展開'}完整底層技術規格表（雙儲存庫對照表、`LongTerm v2.0` 環境變數與檔案標頭範例）
                         </span>
                         <span className="font-mono text-sky-700">
                           {showTechDeepDive ? '▲ 點擊收合細節' : '▼ 點擊展開完整表格'}
@@ -1886,7 +1886,7 @@ export default function ThreatDefenseDashboardPage() {
                                       自動化 Python 程式碼與驗證測試開發庫
                                     </td>
                                     <td className="p-2.5 text-slate-300">
-                                      Python 主程式（<code>v4.5</code>、<code>longterm v1.0.5</code>、<code>v2.1</code>）、共用模組（<code>ncloud_feed_utils.py</code>）、IP 歷史查詢工具（<code>query_ip_history.py</code>）、單元測試（<code>tests/</code>）與自動化驗證腳本
+                                      Python 主程式（<code>v4.5</code>、<code>longterm v2.0</code>、<code>v2.1</code>）、共用模組（<code>ncloud_feed_utils.py</code>）、IP 歷史查詢工具（<code>query_ip_history.py</code>）、單元測試（<code>tests/</code>）與自動化驗證腳本
                                     </td>
                                   </tr>
                                 </tbody>
@@ -1897,7 +1897,7 @@ export default function ThreatDefenseDashboardPage() {
                           {/* LongTerm Env Vars & State Files Table */}
                           <div className="space-y-2">
                             <h3 className="text-sm font-bold text-white">
-                              🆕 `LongTerm v1.0.5` 關鍵環境變數與狀態紀錄檔規格
+                              🆕 `LongTerm v2.0` 關鍵環境變數與狀態紀錄檔規格
                             </h3>
                             <div className="overflow-x-auto">
                               <table className="w-full text-left border-collapse text-xs">
@@ -1913,7 +1913,7 @@ export default function ThreatDefenseDashboardPage() {
                                     <td className="p-2.5 font-mono font-bold text-sky-300">TTL_DAYS / MAX_ENTRIES</td>
                                     <td className="p-2.5 font-mono text-white">21 / 160,000</td>
                                     <td className="p-2.5 text-slate-300">
-                                      已納入之 IP/CIDR 自 <code>last_seen</code> 起算超過 21 天自動退場；單檔硬上限鎖定 160,000 筆（優先保留最新活躍威脅）
+                                      已納入之 IP/CIDR 自 <code>last_seen</code> 起算超過 18 天自動退場；單檔硬上限鎖定 160,000 筆（優先保留最新活躍威脅）
                                     </td>
                                   </tr>
                                   <tr className="hover:bg-slate-800/40">
@@ -1970,7 +1970,7 @@ export default function ThreatDefenseDashboardPage() {
                               <pre className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">
 {`# g-BLACK_IP_AutoLongTerm-v1.txt
 # Generated by ncloud_longterm_block_v1_0.py
-# Rules: ncloud_repeat>=3days/10d OR AbuseIPDB(confidence>=100) OR ntech_cert OR CINS_Army OR Spamhaus_DROP; TTL=21d
+# Rules: ncloud_repeat>=3days/10d OR AbuseIPDB(confidence>=100) OR ntech_cert OR CINS_Army OR Spamhaus_DROP; TTL=18d
 # Count: ${isUnlocked && snapshot ? snapshot.capacity.longTermCount : '106899'}`}
                               </pre>
                             </div>
@@ -2058,7 +2058,7 @@ export default function ThreatDefenseDashboardPage() {
                       現行 TTL 退場機制
                     </div>
                     <div className="text-xl font-extrabold text-amber-300 mt-1">
-                      21 天 (上限 160K)
+                      18 天 (上限 160K)
                     </div>
                   </div>
                 </div>
@@ -2478,7 +2478,7 @@ export default function ThreatDefenseDashboardPage() {
                       <span>
                         • 長期黑名單保護機制：
                         <strong className="text-slate-200">
-                          21 天 TTL 自動退場 ＋ 160,000 筆硬上限
+                          18 天 TTL 自動退場 ＋ 160,000 筆硬上限
                         </strong>
                       </span>
                       {snapshot.capacity.estimatedDaysTo100k !== null && (
@@ -2498,7 +2498,7 @@ export default function ThreatDefenseDashboardPage() {
                       📌 容量治理建議（Operational Advisory）
                     </div>
                     <p className="leading-relaxed">
-                      長期協防黑名單（<code>v1.0.5</code>）已全面啟用 <strong>21 天 TTL 自動退場</strong>與 <strong>160,000 筆硬上限保護</strong>（優先保留最新活躍威脅），確保加上其餘 24 份清單後，全系統總指標穩定控制在 FortiOS 7.4.12 <code>200,000</code> 筆上限內。
+                      長期協防黑名單（<code>v2.0</code>）已全面啟用 <strong>18 天 TTL 自動退場</strong>與 <strong>160,000 筆硬上限保護</strong>（優先保留最新活躍威脅），確保加上其餘 24 份清單後，全系統總指標穩定控制在 FortiOS 7.4.12 <code>200,000</code> 筆上限內。
                     </p>
                   </div>
                 </div>
@@ -2587,7 +2587,7 @@ export default function ThreatDefenseDashboardPage() {
                   2. 外部封鎖唯一 IPv4（Unique External Block IPv4）計算公式
                 </h3>
                 <p className="text-slate-300 leading-relaxed">
-                  由於當日短期快篩清單與 21 天長期黑名單之間存在部分重疊，本系統於伺服器端將 10 份「外部威脅 IP」清單載入記憶體執行 <code>Set</code> 剔除重複聯集（Union），並將<strong>白名單與內部資產清冊完全排除於封鎖指標之外</strong>，確保絕不灌水重複計算。
+                  由於當日短期快篩清單與 18 天長期黑名單之間存在部分重疊，本系統於伺服器端將 10 份「外部威脅 IP」清單載入記憶體執行 <code>Set</code> 剔除重複聯集（Union），並將<strong>白名單與內部資產清冊完全排除於封鎖指標之外</strong>，確保絕不灌水重複計算。
                 </p>
               </div>
 
@@ -2600,7 +2600,7 @@ export default function ThreatDefenseDashboardPage() {
                   <br />• <code>郵件閘道威脅封鎖引擎 (v2.1)</code>：每 10 分鐘執行 1 次 = <strong>144 次/日</strong>
                   <br />• <code>外部聯防情資同步引擎 (v2.1)</code>：每 10 分鐘執行 1 次 = <strong>144 次/日</strong>
                   <br />• <code>骨幹流量即時感知引擎 (v4.5)</code>：每 10 分鐘執行 1 次 = <strong>144 次/日</strong>
-                  <br />• <code>長期累犯與全球黑名單引擎 (v1.0.5)</code>：每 3 小時執行 1 次 = <strong>8 次/日</strong>
+                  <br />• <code>長期累犯與全球黑名單引擎 (v2.0)</code>：每 3 小時執行 1 次 = <strong>8 次/日</strong>
                   <br />合計每日自動巡檢 <code>144 × 3 + 8 = 440</code> 次（僅在清單內容有實質異動時才會產生版本提交）。
                 </p>
               </div>
