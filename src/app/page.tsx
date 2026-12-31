@@ -1402,7 +1402,7 @@ export default function ThreatDefenseDashboardPage() {
                   },
                   repo_allow: {
                     layer: '第二層：EDL 實體情資發布庫（Fortigate）',
-                    badge: '7 份清單 · 白名單與重要資產',
+                    badge: '8 份清單 · 白名單與重要資產',
                     title: '✅ 允許清單與正式/學術網站維護名單群',
                     subtitle: '防誤封豁免白名單、系所學術網站、正式服務與維運主機清冊',
                     scheduleOrRole: '自動化腳本強制讀取豁免 + 人工造冊維護',
@@ -1415,6 +1415,7 @@ export default function ThreatDefenseDashboardPage() {
                       'NTNU-AcademicWebsites-v2.txt',
                       'NTNU-AcademicWebsites-CSIE-1.txt',
                       'Security-UCP-maintenance-v1.txt',
+                      'g-NTNU-Vans-ExternalIP-list-v1',
                       'NTNU-Server-General-1.txt',
                       'Security-Assessment-v2.txt',
                     ],
@@ -1599,7 +1600,7 @@ export default function ThreatDefenseDashboardPage() {
                       <div className="rounded-xl bg-white/80 border border-emerald-300 p-3.5 space-y-2.5 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs sm:text-sm font-extrabold text-emerald-900">
-                            第二層：EDL 實體情資發布儲存庫（`Fortigate` 全庫 26 份清單檔案）
+                            第二層：EDL 實體情資發布儲存庫（`Fortigate` 全庫 27 份清單檔案）
                           </span>
                           <span className="text-[11px] font-mono font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
                             100% 原始 *.txt 檔名對齊 · 無異動自動跳過 Commit
@@ -1629,7 +1630,7 @@ export default function ThreatDefenseDashboardPage() {
                               id: 'repo_allow',
                               icon: '✅',
                               name: '允許清單與網站維護資產',
-                              meta: '7 份 *.txt (白名單 / 正式與學術網站)',
+                              meta: '8 份清單 (白名單 / 正式與學術網站 / 校外維護)',
                             },
                           ].map((node) => {
                             const selected = activeArchNode === node.id;

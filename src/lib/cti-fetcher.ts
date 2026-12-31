@@ -308,7 +308,7 @@ export function computeSnapshotFromRawInputs(params: {
     { category: 'ext_ip', label: '🔴 外部威脅 IP 封鎖清單 (10 份)' },
     { category: 'fqdn_mail', label: '📧 郵件與惡意網域封鎖清單 (5 份)' },
     { category: 'internal', label: '🖥️ 內部設備封鎖控管清單 (4 份)' },
-    { category: 'allow', label: '✅ 允許清單與服務維護名單 (7 份)' },
+    { category: 'allow', label: '✅ 允許清單與服務維護名單 (8 份)' },
   ];
 
   const categories: CategorySummary[] = categoryOrder.map(({ category, label }) => {
